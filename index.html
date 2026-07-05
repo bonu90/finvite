@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Свидание? 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF6F2;
+    --blush:#FFD9E4;
+    --rose:#FF6F91;
+    --deep-rose:#E8517A;
+    --plum:#4A2140;
+    --gold:#F7C59F;
+    --shadow: 0 20px 50px -15px rgba(232,81,122,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: radial-gradient(circle at 20% 20%, #FFE8EE 0%, var(--cream) 55%, #FFEFE6 100%);
+    font-family:'Quicksand', sans-serif;
+    color:var(--plum);
+    overflow-x:hidden;
+  }
+  .hearts-bg{
+    position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+  }
+  .heart{
+    position:absolute; bottom:-10%;
+    font-size:22px; opacity:0.55; color:var(--rose);
+    animation-name:floatUp; animation-timing-function:ease-in; animation-iteration-count:infinite;
+    filter:drop-shadow(0 0 6px rgba(255,111,145,0.25));
+  }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    100%{ transform:translateY(-115vh) translateX(var(--drift,20px)) rotate(25deg); opacity:0; }
+  }
+
+  .stage{
+    position:relative; z-index:1;
+    min-height:100vh; width:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:32px 20px;
+  }
+  .screen{
+    display:none;
+    width:100%; max-width:560px;
+    background:rgba(255,255,255,0.6);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.8);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    padding:48px 40px;
+    text-align:center;
+    animation:riseIn 0.7s cubic-bezier(.2,.8,.2,1);
+  }
+  .screen.active{ display:block; }
+  @keyframes riseIn{
+    from{ opacity:0; transform:translateY(24px) scale(0.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .eyebrow{
+    font-size:14px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--deep-rose); font-weight:600; margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-style:italic; font-weight:600;
+    font-size:clamp(32px, 6vw, 46px);
+    line-height:1.15; margin:0 0 18px;
+    color:var(--plum);
+  }
+  p.lead{
+    font-size:18px; line-height:1.6; color:#6b4159;
+    margin:0 0 34px;
+  }
+
+  .btn-row{
+    display:flex; gap:18px; justify-content:center; align-items:center;
+    flex-wrap:wrap; position:relative; min-height:64px;
+  }
+  button{
+    font-family:'Quicksand', sans-serif;
+    font-weight:700; font-size:17px;
+    border:none; border-radius:999px;
+    padding:16px 34px; cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-yes{
+    background:linear-gradient(135deg, var(--rose), var(--deep-rose));
+    color:white; box-shadow:0 12px 24px -8px rgba(232,81,122,0.55);
+  }
+  .btn-yes:hover{ transform:translateY(-3px) scale(1.03); }
+  .btn-yes:active{ transform:translateY(0) scale(0.98); }
+  #noBtn{
+    background:rgba(255,255,255,0.85);
+    color:#a6788c; border:2px solid #f3c9d6;
+    position:relative;
+  }
+  #noBtn.escaping{
+    position:fixed; z-index:50;
+    transition: top 0.28s cubic-bezier(.3,1.4,.6,1), left 0.28s cubic-bezier(.3,1.4,.6,1);
+  }
+
+  .step-dots{ display:flex; gap:8px; justify-content:center; margin-bottom:22px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#f3c9d6; }
+  .dot.on{ background:var(--rose); }
+
+  .section-title{ font-size:14px; font-weight:700; color:var(--deep-rose); margin:26px 0 12px; text-align:left; }
+  .cards{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:6px; }
+  .card{
+    flex:1 1 140px; min-width:120px;
+    background:white; border:2px solid #f6dbe4; border-radius:18px;
+    padding:18px 10px; cursor:pointer; user-select:none;
+    transition:all 0.2s ease;
+  }
+  .card .emoji{ font-size:30px; display:block; margin-bottom:8px; }
+  .card span.label{ font-weight:600; font-size:15px; }
+  .card:hover{ transform:translateY(-2px); border-color:var(--rose); }
+  .card.selected{
+    background:linear-gradient(135deg, var(--blush), #FFEDF2);
+    border-color:var(--rose);
+    box-shadow:0 10px 20px -10px rgba(232,81,122,0.5);
+  }
+
+  .chips{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:10px 0 8px; }
+  .chip{
+    background:white; border:2px solid #f6dbe4; border-radius:999px;
+    padding:9px 18px; font-size:14px; font-weight:600; color:#6b4159;
+    cursor:pointer; transition:all 0.2s ease;
+  }
+  .chip:hover{ border-color:var(--rose); }
+  .chip.selected{
+    background:var(--rose); border-color:var(--rose); color:white;
+  }
+
+  .field-row{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin:18px 0 8px; }
+  .field{ text-align:left; flex:1 1 180px; }
+  .field label{ display:block; font-size:13px; font-weight:700; color:var(--deep-rose); margin-bottom:6px; }
+  .field input{
+    width:100%; padding:13px 14px; border-radius:14px;
+    border:2px solid #f6dbe4; font-family:'Quicksand',sans-serif;
+    font-size:15px; color:var(--plum); background:white;
+  }
+  .field input:focus{ outline:none; border-color:var(--rose); }
+
+  .primary-wide{
+    background:linear-gradient(135deg, var(--rose), var(--deep-rose));
+    color:white; width:100%; margin-top:24px;
+    box-shadow:0 12px 24px -8px rgba(232,81,122,0.55);
+  }
+  .primary-wide:disabled{
+    background:#f0d3dc; box-shadow:none; cursor:not-allowed; color:#c898a9;
+  }
+  .primary-wide:not(:disabled):hover{ transform:translateY(-2px); }
+
+  .shake{ animation:shake 0.4s; }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);}
+  }
+
+  .final-emoji{ font-size:56px; margin-bottom:8px; }
+  .summary{
+    background:var(--blush); border-radius:18px; padding:18px 22px;
+    text-align:left; margin:22px 0; font-size:15px; line-height:1.7; color:#6b4159;
+  }
+  .summary b{ color:var(--plum); }
+
+  @media (max-width:480px){
+    .screen{ padding:36px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="stage">
+
+  <!-- SCREEN 1 -->
+  <section class="screen active" id="screen1">
+    <div class="eyebrow">Личное сообщение</div>
+    <h1>Привет 👋</h1>
+    <p class="lead">Знаю, что мы давно не общались.<br>Но что если мы просто встретимся и всё обсудим?</p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="goTo(2)">Давай 💕</button>
+      <button id="noBtn" onmouseenter="dodge(this)" ontouchstart="dodge(this)" onclick="return false;">Нет</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2 -->
+  <section class="screen" id="screen2">
+    <div class="step-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div>
+    <h1 style="font-size:32px;">Куда сходим?</h1>
+    <p class="lead" style="margin-bottom:18px;">Выбери, что больше по душе — можно несколько</p>
+
+    <div class="cards" id="placeCards">
+      <div class="card" data-value="Кафе/ресторан" onclick="toggleCard(this)">
+        <span class="emoji">🍽️</span><span class="label">Кафе / ресторан</span>
+      </div>
+      <div class="card" data-value="Кино" onclick="toggleCard(this)">
+        <span class="emoji">🎬</span><span class="label">Кино</span>
+      </div>
+      <div class="card" data-value="Прогулка" onclick="toggleCard(this)">
+        <span class="emoji">🚶</span><span class="label">Прогулка</span>
+      </div>
+    </div>
+
+    <div class="section-title">А что будешь есть?</div>
+    <div class="chips" id="foodChips">
+      <div class="chip" onclick="toggleChip(this)">Итальянская кухня 🍝</div>
+      <div class="chip" onclick="toggleChip(this)">Суши 🍣</div>
+      <div class="chip" onclick="toggleChip(this)">Бургеры 🍔</div>
+      <div class="chip" onclick="toggleChip(this)">Кофе и десерты ☕</div>
+      <div class="chip" onclick="toggleChip(this)">Сюрприз — реши сам 🎲</div>
+    </div>
+
+    <button class="primary-wide" id="toStep3" disabled onclick="goTo(3)">Дальше →</button>
+  </section>
+
+  <!-- SCREEN 3 -->
+  <section class="screen" id="screen3">
+    <div class="step-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div>
+    <h1 style="font-size:32px;">Когда встречаемся?</h1>
+    <p class="lead" style="margin-bottom:6px;">Выбери дату и время, которое тебе удобно</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="dateInput">Дата</label>
+        <input type="date" id="dateInput" onchange="checkFinal()">
+      </div>
+      <div class="field">
+        <label for="timeInput">Время</label>
+        <input type="time" id="timeInput" onchange="checkFinal()">
+      </div>
+    </div>
+
+    <button class="primary-wide" id="toFinal" disabled onclick="showFinal()">Договорились 💕</button>
+  </section>
+
+  <!-- FINAL SCREEN -->
+  <section class="screen" id="screenFinal">
+    <div class="final-emoji">🥰</div>
+    <h1 style="font-size:30px;">Ура, значит договорились!</h1>
+    <div class="summary" id="summaryBox"></div>
+    <p class="lead" style="margin-bottom:0;">Уже жду нашей встречи. До скорого 💌</p>
+  </section>
+
+</div>
+
+<script>
+  // ambient floating hearts
+  const heartsBg = document.getElementById('heartsBg');
+  const symbols = ['💗','💕','💖','🩷'];
+  for(let i=0;i<16;i++){
+    const el = document.createElement('div');
+    el.className = 'heart';
+    el.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    el.style.left = (Math.random()*100) + 'vw';
+    el.style.setProperty('--drift', (Math.random()*80-40)+'px');
+    el.style.fontSize = (16 + Math.random()*20) + 'px';
+    el.style.animationDuration = (9 + Math.random()*9) + 's';
+    el.style.animationDelay = (Math.random()*10) + 's';
+    heartsBg.appendChild(el);
+  }
+
+  function goTo(n){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen'+n).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // runaway "no" button
+  function dodge(btn){
+    const rect = btn.getBoundingClientRect();
+    if(!btn.classList.contains('escaping')){
+      btn.classList.add('escaping');
+      btn.style.width = rect.width+'px';
+      btn.style.top = rect.top+'px';
+      btn.style.left = rect.left+'px';
+    }
+    const margin = 20;
+    const maxLeft = window.innerWidth - btn.offsetWidth - margin;
+    const maxTop = window.innerHeight - btn.offsetHeight - margin;
+    const newLeft = Math.max(margin, Math.random()*maxLeft);
+    const newTop = Math.max(margin, Math.random()*maxTop);
+    btn.style.left = newLeft+'px';
+    btn.style.top = newTop+'px';
+  }
+
+  // place selection (multi-select)
+  let selectedPlaces = [];
+  function toggleCard(card){
+    card.classList.toggle('selected');
+    const v = card.dataset.value;
+    if(card.classList.contains('selected')) selectedPlaces.push(v);
+    else selectedPlaces = selectedPlaces.filter(x=>x!==v);
+    validateStep2();
+  }
+
+  // food selection (single-select feel, but allow multi if wanted)
+  let selectedFood = null;
+  function toggleChip(chip){
+    document.querySelectorAll('#foodChips .chip').forEach(c=>{
+      if(c!==chip) c.classList.remove('selected');
+    });
+    chip.classList.toggle('selected');
+    selectedFood = chip.classList.contains('selected') ? chip.textContent : null;
+    validateStep2();
+  }
+
+  function validateStep2(){
+    const btn = document.getElementById('toStep3');
+    const ok = selectedPlaces.length>0 && selectedFood;
+    btn.disabled = !ok;
+  }
+
+  function checkFinal(){
+    const d = document.getElementById('dateInput').value;
+    const t = document.getElementById('timeInput').value;
+    document.getElementById('toFinal').disabled = !(d && t);
+  }
+
+  function showFinal(){
+    const d = document.getElementById('dateInput').value;
+    const t = document.getElementById('timeInput').value;
+    const dateObj = new Date(d+'T'+t);
+    const dateStr = dateObj.toLocaleDateString('ru-RU', { day:'numeric', month:'long' });
+    document.getElementById('summaryBox').innerHTML =
+      `<b>Куда:</b> ${selectedPlaces.join(', ')}<br>` +
+      `<b>Еда:</b> ${selectedFood}<br>` +
+      `<b>Когда:</b> ${dateStr} в ${t}`;
+    goTo('Final');
+  }
+
+  // set min date to today
+  document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
